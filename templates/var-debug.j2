@@ -34,10 +34,8 @@
   {% endif %}
 {% endfor %}
 
-
 {# This next block is the one causing complaints about `play_hosts` and `vars` #}
 
-{#
 {{ '#' * 80 }}
 
 {% set var_name = "ansible_delegated_vars" %}
@@ -49,6 +47,7 @@
      | indent(2, first=true)
   }}
 
+{#
 {{ '#' * 80 }}
 
 {% set var_name = "hostvars" %}
