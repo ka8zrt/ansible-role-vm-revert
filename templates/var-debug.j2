@@ -1,3 +1,4 @@
+#jinja2: lstrip_blocks: True, trim_blocks: True
 ---
 {% for var_name in lookup('ansible.builtin.varnames', '^(?!(vars|play_hosts)$).+')
                    | split(',')
@@ -7,31 +8,31 @@
                    | sort
                    | list
                    %}
-  {% set var_value = lookup('vars', var_name, default=none) %}
-  {% if var_value is mapping %}
-    # Mapping
-    {{ var_name }}:
-      {{ var_value
-         | default('***** UNDEFINED *****')
-         | to_nice_yaml(indent=4, line_break="\n", width=9999)
-         | indent(2, first=true)
-      }}
-  {% elif var_value is iterable %}
-    # Iterable
-    {{ var_name }}:
-      {{ var_value
-         | default('***** UNDEFINED *****')
-         | to_nice_yaml(indent=4, line_break="\n", width=9999)
-         | indent(2, first=true)
-      }}
-  {% else %}
-    # Other
-    {{ var_name }}: {{ var_value
-                       | default('***** UNDEFINED *****')
-                       | to_nice_yaml(indent=4, line_break="\n", width=9999)
-                       | indent(2, first=true)
-                    }}
-  {% endif %}
+    {% set var_value = lookup('vars', var_name, default=none) %}
+    {% if var_value is mapping %}
+# Mapping
+{{ var_name }}:
+    {{ var_value
+       | default('***** UNDEFINED *****')
+       | to_nice_yaml(indent=4, line_break="\n", width=9999)
+       | indent(4, first=false)
+    }}
+    {% elif var_value is iterable %}
+# Iterable
+{{ var_name }}:
+    {{ var_value
+       | default('***** UNDEFINED *****')
+       | to_nice_yaml(indent=4, line_break="\n", width=9999)
+       | indent(4, first=false)
+    }}
+    {% else %}
+# Other
+{{ var_name }}: {{ var_value
+                   | default('***** UNDEFINED *****')
+                   | to_nice_yaml(indent=4, line_break="\n", width=9999)
+                   | indent(4, first=false)
+                }}
+    {% endif %}
 {% endfor %}
 
 {# This next block is the one causing complaints about `play_hosts` and `vars` #}
@@ -41,11 +42,11 @@
 {% set var_name = "ansible_delegated_vars" %}
 {% set var_value = lookup('vars', var_name, default=none) %}
 {{var_name}}:
-  {{ var_value
-     | default('***** UNDEFINED *****')
-     | to_nice_yaml(indent=4, line_break="\n", width=9999)
-     | indent(2, first=true)
-  }}
+    {{ var_value
+       | default('***** UNDEFINED *****')
+       | to_nice_yaml(indent=4, line_break="\n", width=9999)
+       | indent(4, first=false)
+    }}
 
 {#
 {{ '#' * 80 }}
@@ -56,7 +57,6 @@
   {{ var_value
      | default('***** UNDEFINED *****')
      | to_nice_yaml(indent=4, line_break="\n", width=9999)
-     | indent(2, first=true)
+     | indent(4, first=false)
   }}
-
 #}
