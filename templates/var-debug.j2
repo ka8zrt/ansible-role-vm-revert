@@ -1,0 +1,63 @@
+---
+{% for var_name in lookup('ansible.builtin.varnames', '^(?!(vars|play_hosts)$).+')
+                   | split(',')
+                   | reject('match', 'varnames')
+                   | reject('match', 'hostvars')
+                   | reject('match', 'ansible_delegated_vars')
+                   | sort
+                   | list
+                   %}
+  {% set var_value = lookup('vars', var_name, default=none) %}
+  {% if var_value is mapping %}
+    # Mapping
+    {{ var_name }}:
+      {{ var_value
+         | default('***** UNDEFINED *****')
+         | to_nice_yaml(indent=4, line_break="\n", width=9999)
+         | indent(2, first=true)
+      }}
+  {% elif var_value is iterable %}
+    # Iterable
+    {{ var_name }}:
+      {{ var_value
+         | default('***** UNDEFINED *****')
+         | to_nice_yaml(indent=4, line_break="\n", width=9999)
+         | indent(2, first=true)
+      }}
+  {% else %}
+    # Other
+    {{ var_name }}: {{ var_value
+                       | default('***** UNDEFINED *****')
+                       | to_nice_yaml(indent=4, line_break="\n", width=9999)
+                       | indent(2, first=true)
+                    }}
+  {% endif %}
+{% endfor %}
+
+
+{# This next block is the one causing complaints about `play_hosts` and `vars` #}
+
+{#
+{{ '#' * 80 }}
+
+{% set var_name = "ansible_delegated_vars" %}
+{% set var_value = lookup('vars', var_name, default=none) %}
+{{var_name}}:
+  {{ var_value
+     | default('***** UNDEFINED *****')
+     | to_nice_yaml(indent=4, line_break="\n", width=9999)
+     | indent(2, first=true)
+  }}
+
+{{ '#' * 80 }}
+
+{% set var_name = "hostvars" %}
+{% set var_value = lookup('vars', var_name, default=none) %}
+{{ var_name }}:
+  {{ var_value
+     | default('***** UNDEFINED *****')
+     | to_nice_yaml(indent=4, line_break="\n", width=9999)
+     | indent(2, first=true)
+  }}
+
+#}
