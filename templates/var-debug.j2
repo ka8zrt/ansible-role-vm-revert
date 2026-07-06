@@ -10,40 +10,40 @@
                    %}
     {% set var_value = lookup('vars', var_name, default=none) %}
     {% if var_value | type_debug == 'str' %}
-# Iterable str
+{# # Iterable str #}
 {{ var_name }}: {{ var_value | default('***** UNDEFINED *****') | quote }}
     {% elif var_value | type_debug == 'list' %}
-# Iterable list
+{# # Iterable list #}
 {{ var_name }}:
     {{ var_value
        | default('***** UNDEFINED *****')
        | to_nice_yaml(indent=4, line_break="\n", width=9999)
        | indent(4, first=false) | trim }}
     {% elif var_value | type_debug == 'tuple' %}
-# Iterable tuple
+{# # Iterable tuple #}
 {{ var_name }}:
     {{ var_value
        | default('***** UNDEFINED *****')
        | to_nice_yaml(indent=4, line_break="\n", width=9999)
        | indent(4, first=false) | trim }}
     {% elif var_value | type_debug == 'dict' %}
-# Mapping dict
+{# # Mapping dict #}
 {{ var_name }}:
     {{ var_value
        | default('***** UNDEFINED *****')
        | to_nice_yaml(indent=4, line_break="\n", width=9999)
        | indent(4, first=false) | trim }}
     {% elif var_value | type_debug == 'bool' %}
-# Other bool
+{# # Other bool #}
 {{ var_name }}: {{ var_value | default('***** UNDEFINED *****') | to_nice_yaml(indent=4, line_break="\n", width=9999) | trim }}
     {% elif var_value | type_debug == 'datetime' %}
-# Other datetime
+{# # Other datetime #}
 {{ var_name }}: {{ var_value | default('***** UNDEFINED *****') | to_nice_yaml(indent=4, line_break="\n", width=9999) | trim }}
     {% elif var_value | type_debug == 'int' %}
-# Other int
+{# # Other int #}
 {{ var_name }}: {{ var_value | default('***** UNDEFINED *****') | to_nice_yaml(indent=4, line_break="\n", width=9999) | trim }}
     {% elif var_value | type_debug == 'NoneType' %}
-# Other NoneType
+{# # Other NoneType #}
 {{ var_name }}: {{ var_value | default('***** UNDEFINED *****') | to_nice_yaml(indent=4, line_break="\n", width=9999) | trim }}
     {% elif var_value is iterable %}
 # Iterable ({{ var_value | type_debug }})
