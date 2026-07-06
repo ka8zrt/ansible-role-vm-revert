@@ -37,9 +37,3 @@ vm_wait_delay: 10
 # restart to have failed. Unlikely to be needed, but provided for ease of
 # overriding should it ever become necessary.
 vm_wait_timeout: 90
-
-# Whether or not to regather facts after the restart. Default is `true`, since
-# if we revert to a snapshot, our previously gathered facts are now out-of-date.
-# It is unlikely that you will ever want to override this, but provided for ease
-# just in case.
-vm_regather_facts: true

@@ -87,15 +87,6 @@ How long to keep trying in seconds after the delay before we consider the
 restart to have failed. Unlikely to be needed, but provided for ease of
 overriding should it ever become necessary.
 
-```yaml
-vm_regather_facts: true
-```
-
-Whether or not to regather facts after the restart. Default is `true`, since if
-we revert to a snapshot, our previously gathered facts are now out-of-date.  It
-is unlikely that you will ever want to override this, but provided for ease just
-in case.
-
 Dependencies
 ------------
 

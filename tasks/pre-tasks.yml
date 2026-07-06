@@ -8,11 +8,3 @@
 - name: Reboot and revert to the snapshot {{ vm_revert_snapshot }}
   ansible.builtin.include_tasks: do-revert.yml
   when: vm_revert | bool
-
-- name: Reload facts
-  ansible.builtin.setup:
-    gather_subset:
-      - all
-  when:
-    - vm_revert | bool
-    - vm_regather_facts | bool

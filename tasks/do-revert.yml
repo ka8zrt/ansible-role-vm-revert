@@ -35,3 +35,33 @@
   ansible.builtin.wait_for_connection:
     delay: "{{ vm_wait_delay }}"
     timeout: "{{ vm_wait_timeout }}"
+  vars:
+    ansible_python_interpreter: /usr/bin/python3.9
+
+- name: Clear known facts
+  ansible.builtin.meta: clear_facts
+
+- name: Reload facts
+  ansible.builtin.setup:
+  vars:
+    ansible_python_interpreter: /usr/bin/python3.9
+
+- name: Debug facts
+  ansible.builtin.template:
+    src: templates/var-debug.j2
+    dest: "/tmp/vm_revert.vars.{{ inventory_hostname }}"
+  verbosity: 4
+
+- name: Copy vars back
+  ansible.builtin.fetch:
+    src: "/tmp/vm_revert.vars.{{ inventory_hostname }}"
+    dest: "/tmp/vm_revert.vars.{{ inventory_hostname }}.undelegated"
+    flat: true
+  verbosity: 4
+
+- name: Debug facts (delegated)
+  ansible.builtin.template:
+    src: templates/var-debug.j2
+    dest: "/tmp/vm_revert.vars.{{ inventory_hostname }}.delegated"
+  delegate_to: localhost
+  verbosity: 4
