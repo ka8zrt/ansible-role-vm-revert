@@ -25,7 +25,7 @@ block of a playbook, like this:
         name: vm_revert
     tasks_from: pre-tasks
       vars:
-        vmhost: a-vm-server
+        vm_host: a-vm-server
 ```
 
 Be sure to read the role variables carefully! You have been warned!!!
@@ -53,7 +53,7 @@ especially one specifying a group of hosts. See the example below for a
 suggested command line to use.
 
 ```yaml
-vmhost: undef()
+vm_host: "**** UNDEFINED VM_HOST ****"
 ```
 
 This is the server acting as the host server for the virtual machine. Keeping in
@@ -87,6 +87,14 @@ How long to keep trying in seconds after the delay before we consider the
 restart to have failed. Unlikely to be needed, but provided for ease of
 overriding should it ever become necessary.
 
+```yaml
+vm_post_revert_debug_facts: false
+```
+
+Whether we need to take a snapshot of the variables at the end of this role
+for use in debugging any problems which might occur at a later point in the
+overall playbook.
+
 Dependencies
 ------------
 
@@ -115,7 +123,7 @@ Here is an example playbook. Please note the lack of vm_revert in the variables.
         name: vm_revert
     tasks_from: pre-tasks
       vars:
-        vmhost: a-vm-server
+        vm_host: a-vm-server
 ```
 
 To properly run a play-list using this role, it is highly recommended to use the
@@ -129,7 +137,7 @@ ansible-playbook --extra-vars '{"vm_revert": true}' --limit a-vm-guest a-playboo
 License
 -------
 
-MIT/BSD
+BSD-3-Clause
 
 Author Information
 ------------------

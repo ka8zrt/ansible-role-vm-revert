@@ -1,0 +1,88 @@
+#jinja2: lstrip_blocks: True, trim_blocks: True
+---
+{% for var_name in lookup('ansible.builtin.varnames', '^(?!(vars|play_hosts)$).+')
+                   | split(',')
+                   | reject('match', 'varnames')
+                   | reject('match', 'hostvars')
+                   | reject('match', 'ansible_delegated_vars')
+                   | sort
+                   | list
+                   %}
+    {% set var_value = lookup('vars', var_name, default=none) %}
+    {% if var_value | type_debug == 'str' %}
+{# # Iterable str #}
+{{ var_value | ansible.utils.to_paths(prepend=var_name) | to_nice_yaml(line_break="\n", width=9999) | trim }}
+    {% elif var_value | type_debug == 'list' %}
+{# # Iterable list #}
+{{ var_value
+   | ansible.utils.to_paths(prepend=var_name)
+   | to_nice_yaml(line_break="\n", width=9999)
+   | trim }}
+    {% elif var_value | type_debug == 'tuple' %}
+{# # Iterable tuple #}
+{{ var_value
+   | ansible.utils.to_paths(prepend=var_name)
+   | to_nice_yaml(line_break="\n", width=9999)
+   | trim }}
+    {% elif var_value | type_debug == 'dict' %}
+{# # Mapping dict #}
+{{ var_value
+   | ansible.utils.to_paths(prepend=var_name)
+   | to_nice_yaml(line_break="\n", width=9999)
+   | trim }}
+    {% elif var_value | type_debug == 'bool' %}
+{# # Other bool #}
+{{ var_value | ansible.utils.to_paths(prepend=var_name) | to_nice_yaml(line_break="\n", width=9999) | trim }}
+    {% elif var_value | type_debug == 'datetime' %}
+{# # Other datetime #}
+{{ var_value | ansible.utils.to_paths(prepend=var_name) | to_nice_yaml(line_break="\n", width=9999) | trim }}
+    {% elif var_value | type_debug == 'int' %}
+{# # Other int #}
+{{ var_value | ansible.utils.to_paths(prepend=var_name) | to_nice_yaml(line_break="\n", width=9999) | trim }}
+    {% elif var_value | type_debug == 'NoneType' %}
+{# # Other NoneType #}
+{{ var_value | ansible.utils.to_paths(prepend=var_name) | to_nice_yaml(line_break="\n", width=9999) | trim }}
+    {% elif var_value is iterable %}
+# Iterable ({{ var_value | type_debug }})
+{{ var_value
+   | ansible.utils.to_paths(prepend=var_name)
+   | to_nice_yaml(line_break="\n", width=9999)
+}}
+    {% elif var_value is mapping %}
+# Mapping ({{ var_value | type_debug }})
+{{ var_value
+   | ansible.utils.to_paths(prepend=var_name)
+   | to_nice_yaml(line_break="\n", width=9999)
+}}
+    {% else %}
+# Other ({{ var_value | type_debug }})
+{{ var_value
+   | ansible.utils.to_paths(prepend=var_name)
+   | to_nice_yaml(line_break="\n", width=9999)
+}}
+    {% endif %}
+{% endfor %}
+
+{# This next block is the one causing complaints about `play_hosts` and `vars` #}
+{#
+
+{% if ansible_delegated_vars is defined %}
+{{ '#' * 80 }}
+
+{% set var_name = "ansible_delegated_vars" %}
+{% set var_value = lookup('vars', var_name, default=none) %}
+{{ var_value
+   | ansible.utils.to_paths(prepend=var_name)
+   | to_nice_yaml(line_break="\n", width=9999)
+}}
+{% endif %}
+
+{{ '#' * 80 }}
+
+{% set var_name = "hostvars" %}
+{% set var_value = lookup('vars', var_name, default=none) %}
+{{ var_value
+   | ansible.utils.to_paths(prepend=var_name)
+   | to_nice_yaml(line_break="\n", width=9999)
+}}
+#}

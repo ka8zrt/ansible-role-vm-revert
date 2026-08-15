@@ -1,11 +1,10 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: BSD-3-Clause
 galaxy_info:
-  role_name: vm_revert
-  namespace: cinnion
   author: Douglas Wade Needham
   description: Reboot a KVM/libvirt virtual machine and revert to a snapshot.
-  license: license (MIT)
-  min_ansible_version: "2.18"
+  namespace: cinnion
+  license: BSD-3-Clause
+  min_ansible_version: "2.20"
 
   galaxy_tags:
     - libvirt
@@ -15,5 +14,3 @@ galaxy_info:
     - rollback
 
 dependencies: []
-  # List your role dependencies here, one per line. Be sure to remove the '[]' above,
-  # if you add dependencies to this list.

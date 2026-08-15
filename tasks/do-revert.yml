@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: BSD-3-Clause
 ---
 # Sub-playbook to do the actual destruction and reversion of a virtual
 # machine. It is expected that this file will not be called directly, and that
@@ -8,11 +8,11 @@
   community.libvirt.virt:
     name: "{{ inventory_hostname }}"
     state: destroyed
-  delegate_to: "{{ vmhost }}"
+  delegate_to: "{{ vm_host }}"
 
 - name: Revert VM from snapshot {{ vm_revert_snapshot }}
   ansible.builtin.command: "virsh snapshot-revert {{ inventory_hostname }} --snapshotname '{{ vm_revert_snapshot }}'"
-  delegate_to: "{{ vmhost }}"
+  delegate_to: "{{ vm_host }}"
   register: snapshot
   changed_when: snapshot.changed
 
@@ -24,7 +24,7 @@
   community.libvirt.virt:
     name: "{{ inventory_hostname }}"
     state: running
-  delegate_to: "{{ vmhost }}"
+  delegate_to: "{{ vm_host }}"
   register: results
 
 - name: Debug results
@@ -46,22 +46,9 @@
   vars:
     ansible_python_interpreter: /usr/bin/python3.9
 
-- name: Debug facts
+- name: Dump facts (delegated)
   ansible.builtin.template:
-    src: templates/var-debug.j2
-    dest: "/tmp/vm_revert.vars.{{ inventory_hostname }}"
-  verbosity: 4
-
-- name: Copy vars back
-  ansible.builtin.fetch:
-    src: "/tmp/vm_revert.vars.{{ inventory_hostname }}"
-    dest: "/tmp/vm_revert.vars.{{ inventory_hostname }}.undelegated"
-    flat: true
-  verbosity: 4
-
-- name: Debug facts (delegated)
-  ansible.builtin.template:
-    src: templates/var-debug.j2
-    dest: "/tmp/vm_revert.vars.{{ inventory_hostname }}.delegated"
+    src: templates/var-dump.j2
+    dest: "/tmp/vm_revert.dump-vars.{{ inventory_hostname }}"
   delegate_to: localhost
-  verbosity: 4
+  when: vm_post_revert_debug_facts | bool

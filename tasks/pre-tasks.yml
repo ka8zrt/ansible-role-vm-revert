@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: BSD-3-Clause
 ---
 # Sub-playbook to potentially destroy and revert a virtual machine, based on
 # settings stored in variable files and on the command line.

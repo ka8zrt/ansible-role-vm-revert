@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: BSD-3-Clause
 ---
 # defaults file for vm_revert
 
@@ -7,7 +7,8 @@
 # and other variables ***except for `vm_revert`*** is in the host_vars file for
 # the inventory item. Commands are delegated to this host for execution. The
 # actual default for this does supply a hint, but is not shown here for clarity.
-vmhost: "{{ undef(hint='vmhost must be explicitly defined as the host on which the virtual machine is running') }}"
+#vm_host: "{{ undef(hint='vm_host must be explicitly defined as the host on which the virtual machine is running') }}"
+vm_host: "**** UNDEFINED VM_HOST ****"
 
 # Whether or not the VM guest should be rebooted and reverted to a snapshot
 # (rolled back). This is defaulted to false for a reason as a protection. Set to
@@ -37,3 +38,8 @@ vm_wait_delay: 10
 # restart to have failed. Unlikely to be needed, but provided for ease of
 # overriding should it ever become necessary.
 vm_wait_timeout: 90
+
+# Whether we need to take a snapshot of the variables at the end of this role
+# for use in debugging any problems which might occur at a later point in the
+# overall playbook.
+vm_post_revert_debug_facts: false
