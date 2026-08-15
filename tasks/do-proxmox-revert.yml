@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# Sub-playbook to do the actual destruction and reversion of a virtual
+# machine. It is expected that this file will not be called directly, and that
+# pre-tasks.yml will wrap it with the
+
+- name: Debug proxmox settings
+  ansible.builtin.debug:
+    msg: "{{ msg.split('\n') }}"
+    verbosity: 2
+  vars:
+    msg: |
+      api_host:                 {{ vm_host }}
+      api_user:                 {{ hostvars[vm_host].pve_user }}
+      api_token_id:             {{ hostvars[vm_host].pve_token_id }}
+      api_token_secret:         {{ hostvars[vm_host].pve_token_secret }}
+      vm_revert_snapshot:       {{ vm_revert_snapshot }}
+
+- name: Shutdown VM
+  community.proxmox.proxmox_kvm:
+    api_host: "{{ vm_host }}"
+    api_user: "{{ hostvars[vm_host].pve_user }}"
+    api_token_id: "{{ hostvars[vm_host].pve_token_id }}"
+    api_token_secret: "{{ hostvars[vm_host].pve_token_secret }}"
+    validate_certs: false
+    vmid: "{{ vm_id }}"
+    state: stopped
+    force: true
+    timeout: 120
+  delegate_to: "{{ vm_host }}"
+
+- name: Revert VM from snapshot {{ vm_revert_snapshot }}
+  community.proxmox.proxmox_snap:
+    api_host: "{{ vm_host }}"
+    api_user: "{{ hostvars[vm_host].pve_user }}"
+    api_token_id: "{{ hostvars[vm_host].pve_token_id }}"
+    api_token_secret: "{{ hostvars[vm_host].pve_token_secret }}"
+    validate_certs: false
+    vmid: "{{ vm_id }}"
+    snapname: "{{ vm_revert_snapshot }}"
+    state: rollback
+  delegate_to: "{{ vm_host }}"
+
+- name: Restart VM
+  community.proxmox.proxmox_kvm:
+    api_host: "{{ vm_host }}"
+    api_user: "{{ hostvars[vm_host].pve_user }}"
+    api_token_id: "{{ hostvars[vm_host].pve_token_id }}"
+    api_token_secret: "{{ hostvars[vm_host].pve_token_secret }}"
+    validate_certs: false
+    vmid: "{{ vm_id }}"
+    state: started
+    timeout: 120
+  delegate_to: "{{ vm_host }}"
+
+- name: Wait for reboot to complete
+  ansible.builtin.wait_for_connection:
+    delay: "{{ vm_wait_delay }}"
+    timeout: "{{ vm_wait_timeout }}"
+
+- name: Clear known facts
+  ansible.builtin.meta: clear_facts
+
+- name: Reload facts
+  ansible.builtin.setup:
+
+- name: Dump facts (delegated)
+  ansible.builtin.template:
+    src: templates/var-dump.j2
+    dest: "/tmp/vm_revert.dump-vars.{{ inventory_hostname }}"
+  delegate_to: localhost
+  when: vm_post_revert_debug_facts | bool

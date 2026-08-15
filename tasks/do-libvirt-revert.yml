@@ -18,7 +18,8 @@
 
 - name: Debug snapshot
   ansible.builtin.debug:
-    msg: "{{ snapshot | to_nice_yaml }}"
+    msg: "{{ snapshot | to_nice_yaml(indent=4) }}"
+    verbosity: 2
 
 - name: Restart VM
   community.libvirt.virt:
@@ -30,21 +31,18 @@
 - name: Debug results
   ansible.builtin.debug:
     msg: "{{ results }}"
+    verbosity: 2
 
 - name: Wait for reboot to complete
   ansible.builtin.wait_for_connection:
     delay: "{{ vm_wait_delay }}"
     timeout: "{{ vm_wait_timeout }}"
-  vars:
-    ansible_python_interpreter: /usr/bin/python3.9
 
 - name: Clear known facts
   ansible.builtin.meta: clear_facts
 
 - name: Reload facts
   ansible.builtin.setup:
-  vars:
-    ansible_python_interpreter: /usr/bin/python3.9
 
 - name: Dump facts (delegated)
   ansible.builtin.template:

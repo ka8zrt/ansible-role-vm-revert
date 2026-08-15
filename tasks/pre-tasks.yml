@@ -5,6 +5,20 @@
 #
 # See README.md for the actual warnings, but consider yourself warned.
 
+- name: Set hypervisor_manager based on other facts.
+  ansible.builtin.set_fact:
+    hypervisor_manager: "{{ hostvars[vm_host].ansible_local.hypervisor.manager | default(none) }}"
+
+- name: Debug hypervisor_manager
+  ansible.builtin.debug:
+    msg: "{{ msg.split('\n') }}"
+    verbosity: 1
+  vars:
+    msg: |
+      {{ hypervisor_manager }}
+
 - name: Reboot and revert to the snapshot {{ vm_revert_snapshot }}
-  ansible.builtin.include_tasks: do-revert.yml
-  when: vm_revert | bool
+  ansible.builtin.include_tasks: "do-{{ hypervisor_manager }}-revert.yml"
+  when:
+    - vm_revert | bool
+    - hypervisor_manager in [ 'libvirt', 'proxmox' ]
